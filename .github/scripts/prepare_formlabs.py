@@ -7,9 +7,9 @@ import zipfile
 
 ROOT = Path.cwd()
 ARCHIVE = "FORMLABS_FORM_4_WEB_PUBLICADO.zip"
-SHA256 = "3aaf67f3793a5b5cad37c5cdf434d8f00e65c1183cdf1f8340789c9719a5cd0d"
+SHA256 = "e5ccff4b615a0baf7d0255ec0005b07cf38da5fa6d7a83c9bb74df8bb29556bf"
 URL = "https://github.com/sbarria1209-droid/FORMLABS_FORM_4_MANUAL/releases/download/v1.0/" + ARCHIVE
-FOLDERS = ["assets", "data", "documentos"]
+FOLDERS = ["assets", "data", "documentos", "01_Documentos"]
 FILES = ["Manual-Formlabs-Form-4.html", "index.html", ".nojekyll"]
 if not (ROOT / FILES[0]).exists():
     with urllib.request.urlopen(URL, timeout=180) as response:
