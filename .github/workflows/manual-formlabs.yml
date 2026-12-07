@@ -19,13 +19,17 @@ jobs:
         uses: actions/checkout@v6
       - name: Preparar manual y PDF
         run: python3 .github/scripts/prepare_formlabs.py
+      - name: Instalar herramientas para los enlaces del PDF
+        run: python3 -m pip install pypdf==6.21.4 pdfplumber
+      - name: Corregir y verificar los enlaces del índice PDF
+        run: python3 .github/scripts/repair_pdf_index.py
       - name: Guardar archivos completos en GitHub
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add assets data documentos 01_Documentos Manual-Formlabs-Form-4.html index.html .nojekyll README.md
           if ! git diff --cached --quiet; then
-            git commit -m "Publicar Formlabs Form 4 con logo corregido y PDF enlazado [skip ci]"
+            git commit -m "Corregir los 31 enlaces del índice del PDF Formlabs [skip ci]"
             git push
           fi
       - name: Configurar GitHub Pages
