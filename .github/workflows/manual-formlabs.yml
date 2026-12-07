@@ -1,0 +1,61 @@
+name: Publicar Manual Formlabs
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  actions: read
+  contents: write
+  pages: write
+  id-token: write
+concurrency:
+  group: formlabs-pages
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Obtener repositorio
+        uses: actions/checkout@v6
+      - name: Preparar manual y PDF
+        run: python3 .github/scripts/prepare_formlabs.py
+      - name: Guardar archivos completos en GitHub
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets data documentos 01_Documentos Manual-Formlabs-Form-4.html index.html .nojekyll README.md
+          if ! git diff --cached --quiet; then
+            git commit -m "Publicar Formlabs Form 4 con logo corregido y PDF enlazado [skip ci]"
+            git push
+          fi
+      - name: Configurar GitHub Pages
+        uses: actions/configure-pages@v5
+      - name: Preparar sitio web
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url || steps.retry.outputs.page_url }}
+    steps:
+      - name: Esperar sincronización de GitHub Pages
+        run: sleep 20
+      - name: Publicar página web
+        id: deployment
+        continue-on-error: true
+        uses: actions/deploy-pages@v4
+      - name: Esperar si GitHub sigue sincronizando
+        if: steps.deployment.outcome == 'failure'
+        run: sleep 20
+      - name: Reintentar publicación
+        id: retry
+        if: steps.deployment.outcome == 'failure'
+        uses: actions/deploy-pages@v4
